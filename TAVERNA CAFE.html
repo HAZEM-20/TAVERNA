@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAVERNA</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FAF6F0',
+                        latte: '#F2E8DC',
+                        caramel: '#C88A4B',
+                        gold: '#B67B3E',
+                        espresso: '#2C1B12',
+                        mocha: '#4A3122',
+                        roast: '#6E4B35'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #FAF6F0;
+            color: #2C1B12;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .coffee-pattern {
+            background-image: radial-gradient(rgba(200, 138, 75, 0.14) 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-card {
+            animation: fadeInUp 0.35s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header / Hero Section -->
+    <header class="relative bg-espresso text-cream overflow-hidden shadow-lg">
+        <div class="absolute inset-0 coffee-pattern opacity-70"></div>
+        <div class="absolute -top-24 -left-24 w-64 h-64 bg-caramel/20 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-20 -right-20 w-72 h-72 bg-gold/15 rounded-full blur-3xl"></div>
+
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 text-center">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-caramel/20 border border-caramel/40 text-caramel mb-4 shadow-inner">
+                <i class="fa-solid fa-mug-hot text-3xl"></i>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight mb-3 text-cream">
+              TAVERNA CAFE
+            </h1>
+            <p class="text-latte/90 text-sm sm:text-lg max-w-xl mx-auto font-light leading-relaxed">
+                أجود أنواع القهوة المختصة المحمصة بعناية، مع لمسة دافئة من الهيل والحلويات الطازجة يومياً.
+            </p>
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm text-latte/80">
+                
+                <span class="inline-flex items-center gap-1.5 bg-mocha/70 px-3.5 py-1.5 rounded-full border border-white/10">
+                    <i class="fa-solid fa-star text-caramel"></i>
+                    قهوة مختصة 100%
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-10">
+        
+        <!-- Search & Filter Controls -->
+        <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-md border border-latte p-4 sm:p-5 mb-8">
+            <div class="relative mb-4">
+                <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-roast/60"></i>
+                <input 
+                    type="text" 
+                    id="searchInput"
+                    placeholder="ابحث عن مشروبك المفضل أو الحلى أو الإضافات..." 
+                    class="w-full bg-cream border border-latte rounded-xl py-3 pr-11 pl-10 text-sm sm:text-base text-espresso placeholder-roast/50 focus:outline-none focus:ring-2 focus:ring-caramel/50 focus:border-caramel transition-all"
+                >
+                <button 
+                    id="clearSearchBtn"
+                    type="button"
+                    class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-roast/50 hover:text-espresso p-1 transition-colors"
+                    aria-label="مسح البحث"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="أقسام القائمة">
+                <!-- Tabs injected by JS -->
+            </div>
+        </div>
+
+        <!-- Menu Section Header -->
+        <div class="flex items-center justify-between mb-5 px-1">
+            <h2 id="currentCategoryTitle" class="text-xl sm:text-2xl font-bold text-espresso">
+                كل الأصناف
+            </h2>
+            <span id="itemsCount" role="status" class="text-xs sm:text-sm font-semibold text-roast bg-latte/70 px-3 py-1 rounded-full">
+                0 صنف
+            </span>
+        </div>
+
+        <!-- Menu Grid -->
+        <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            <!-- Menu cards injected by JS -->
+        </div>
+
+        <!-- Empty Search State -->
+        <div id="emptyState" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-latte/80 shadow-sm">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-latte flex items-center justify-center text-roast/60">
+                <i class="fa-solid fa-mug-saucer text-2xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-espresso mb-1">لا توجد نتائج مطابقة</h3>
+            <p class="text-sm text-roast/70 mb-4">جرب البحث بكلمة أخرى أو تصفح كل الأقسام.</p>
+            <button id="resetFiltersBtn" type="button" class="px-5 py-2 rounded-xl bg-espresso text-cream text-sm font-semibold hover:bg-mocha transition-colors">
+                عرض كل القائمة
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-16 bg-espresso text-latte/80 py-10 px-4 border-t border-mocha">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-8 text-center sm:text-right">
+            <div>
+                <div class="flex items-center justify-center sm:justify-start gap-2 text-cream font-bold text-xl mb-2">
+                    <i class="fa-solid fa-mug-hot text-caramel"></i>
+                    <span>TAVERNA CAFE</span>
+                </div>
+                <p class="text-sm text-latte/70 leading-relaxed">
+                    مساحتك الهادئة للاستمتاع بكوب قهوة متقن ومحادثات دافئة كل يوم.
+                </p>
+            </div>
+            <div>
+                <h4 class="text-cream font-bold mb-2">مواعيد العمل</h4>
+                 <p class="text-sm text-latte/70 mt-1"> يومياً: 10:00 ص - 2:00 ص</p>
+            </div>
+            <div>
+                <h4 class="text-cream font-bold mb-2">الموقع والتواصل</h4>
+                <p class="text-sm text-latte/70">
+                    <i class="fa-solid fa-location-dot text-caramel ml-1"></i>
+                   ارض مفتاح - الشارع المقابل لمستشفي المبره
+                </p>
+                <p class="text-sm text-latte/70 mt-1" dir="ltr">
+                    +20 107 023 7816
+                </p>
+            </div>
+        </div>
+        <div class="max-w-6xl mx-auto mt-8 pt-6 border-t border-white/10 text-center text-xs text-latte/50">
+            &copy; All rights reserved | TAVERNA CAFE 2026                                                 
+        </div>
+    </footer>
+
+    <script>
+        const categories = [
+            { id: 'all', name: 'الكل', icon: 'fa-border-all' },
+            { id: 'hot-drinks', name: 'مشروبات ساخنة', icon: 'fa-mug-hot' },
+            { id: 'coffee', name: 'قهوة', icon: 'fa-fire-flame-curved' },
+            { id: 'specialty-coffee', name: 'إسبريسو وقهوة مختصة', icon: 'fa-mug-saucer' },
+            { id: 'hot-choco-sahlab', name: 'هوت شوكليت وسحلب', icon: 'fa-cookie-bite' },
+            { id: 'ice-coffee', name: 'آيس كوفي', icon: 'fa-snowflake' },
+            { id: 'milkshake', name: 'ميلك شيك', icon: 'fa-blender' },
+            { id: 'smoothie', name: 'اسموزي', icon: 'fa-glass-water' },
+            { id: 'fresh-juice', name: 'عصائر فريش', icon: 'fa-lemon' },
+            { id: 'mix-cocktails', name: 'ميكس وكوكتيل', icon: 'fa-martini-glass-citrus' },
+            { id: 'dessert', name: 'ديسرت', icon: 'fa-cake-candles' },
+            { id: 'waffle', name: 'وافل', icon: 'fa-border-none' },
+            { id: 'croissant', name: 'كرواسون', icon: 'fa-bread-slice' },
+            { id: 'extras', name: 'إضافات', icon: 'fa-plus' }
+        ];
+
+        const menuItems = [
+            // HOT DRINKS
+            { id: 1, category: 'hot-drinks', name: 'شاي', enName: 'Tea', description: 'شاي ساخن محضر على أصوله.', price: '15', icon: 'fa-mug-hot' },
+            { id: 2, category: 'hot-drinks', name: 'شاي أخضر', enName: 'Green Tea', description: 'أوراق شاي أخضر دافئة ومنعشة.', price: '15', icon: 'fa-leaf' },
+            { id: 3, category: 'hot-drinks', name: 'ينسون', enName: 'Anise', description: 'مشروب ينسون دافئ ومهدئ.', price: '15', icon: 'fa-seedling' },
+            { id: 4, category: 'hot-drinks', name: 'نعناع', enName: 'Mint', description: 'مشروب نعناع ساخن برائحة عطرية.', price: '15', icon: 'fa-leaf' },
+            { id: 5, category: 'hot-drinks', name: 'أعشاب', enName: 'Herbs', description: 'توليفة أعشاب طبيعية دافئة.', price: '20', icon: 'fa-seedling' },
+            { id: 6, category: 'hot-drinks', name: 'عناب ساخن', enName: 'Hot Hibiscus', description: 'كركديه ساخن بطعم لاذع متوازن.', price: '20', icon: 'fa-mug-hot' },
+            { id: 7, category: 'hot-drinks', name: 'شاي فليفر', enName: 'Flavor Tea', description: 'شاي ساخن بنكهات متنوعة.', price: '25', icon: 'fa-mug-saucer' },
+            { id: 8, category: 'hot-drinks', name: 'شاي لاتيه', enName: 'Tea Latte', description: 'شاي ممزوج بالحليب الساخن.', price: '30', icon: 'fa-mug-saucer' },
+            { id: 9, category: 'hot-drinks', name: 'قرفة لاتيه', enName: 'Cinnamon Latte', description: 'قرفة دافئة مع حليب كريمي.', price: '35', icon: 'fa-mug-hot' },
+            { id: 10, category: 'hot-drinks', name: 'شاي كرك', enName: 'Karak Chai', description: 'شاي مطهو بالحليب والتوابل.', price: '45', icon: 'fa-mug-hot' },
+            { id: 11, category: 'hot-drinks', name: 'هوت سيدر', enName: 'Hot Cider', description: 'مشروب تفاح دافئ بالتوابل.', price: '45', icon: 'fa-apple-whole' },
+
+            // COFFEE
+            { id: 12, category: 'coffee', name: 'قهوة سادة', enName: 'Plain Coffee', description: 'قهوة مطحونة بدون سكر.', price: '30', icon: 'fa-mug-hot' },
+            { id: 13, category: 'coffee', name: 'قهوة محوج', enName: 'Spiced Coffee', description: 'قهوة محوجة بالهيل والتوابل.', price: '35', icon: 'fa-fire-flame-curved' },
+            { id: 14, category: 'coffee', name: 'قهوة فرنساوي', enName: 'French Coffee', description: 'قهوة بالحليب بنكهة فرنسية ناعمة.', price: '45', icon: 'fa-mug-saucer' },
+            { id: 15, category: 'coffee', name: 'قهوة نوتيلا', enName: 'Nutella Coffee', description: 'قهوة ممزوجة بصوص النوتيلا.', price: '45', icon: 'fa-mug-hot' },
+            { id: 16, category: 'coffee', name: 'قهوة بندق', enName: 'Hazelnut Coffee', description: 'قهوة بنكهة البندق الغنية.', price: '50', icon: 'fa-mug-hot' },
+
+            // ESPRESSO & SPECIALTY COFFEE
+            { id: 17, category: 'specialty-coffee', name: 'إسبريسو', enName: 'Espresso', description: 'جرعة إسبريسو مركزة (سنجل / دبل).', price: '35 / 45', icon: 'fa-mug-hot' },
+            { id: 18, category: 'specialty-coffee', name: 'ميكاتو', enName: 'Macchiato', description: 'إسبريسو مع لمسة رغوة حليب (سنجل / دبل).', price: '35 / 50', icon: 'fa-mug-saucer' },
+            { id: 19, category: 'specialty-coffee', name: 'أمريكان كوفي', enName: 'American Coffee', description: 'إسبريسو مخفف بالماء الساخن.', price: '50', icon: 'fa-mug-hot' },
+            { id: 20, category: 'specialty-coffee', name: 'كورتادو', enName: 'Cortado', description: 'إسبريسو متوازن مع حليب دافئ.', price: '55', icon: 'fa-mug-saucer' },
+            { id: 21, category: 'specialty-coffee', name: 'لاتيه', enName: 'Latte', description: 'إسبريسو مع حليب مبخر ناعم.', price: '55', icon: 'fa-mug-saucer' },
+            { id: 22, category: 'specialty-coffee', name: 'كابتشينو', enName: 'Cappuccino', description: 'إسبريسو وحليب ورغوة كثيفة.', price: '60', icon: 'fa-mug-saucer' },
+            { id: 23, category: 'specialty-coffee', name: 'فلات وايت', enName: 'Flat White', description: 'إسبريسو مع طبقة حليب مخملية.', price: '65', icon: 'fa-mug-saucer' },
+            { id: 24, category: 'specialty-coffee', name: 'موكا دارك', enName: 'Dark Mocha', description: 'إسبريسو مع شوكولاتة داكنة وحليب.', price: '70', icon: 'fa-mug-hot' },
+            { id: 25, category: 'specialty-coffee', name: 'سبانش لاتيه', enName: 'Spanish Latte', description: 'لاتيه محلى بالحليب المكثف.', price: '75', icon: 'fa-mug-saucer' },
+            { id: 26, category: 'specialty-coffee', name: 'موكا وايت', enName: 'White Mocha', description: 'إسبريسو مع شوكولاتة بيضاء وحليب.', price: '75', icon: 'fa-mug-hot' },
+            { id: 27, category: 'specialty-coffee', name: 'موكا بستاشيو', enName: 'Pistachio Mocha', description: 'موكا غنية بنكهة الفستق.', price: '80', icon: 'fa-mug-hot' },
+
+            // HOT CHOCOLATE & SAHLAB
+            { id: 28, category: 'hot-choco-sahlab', name: 'هوت شوكليت', enName: 'Hot Chocolate', description: 'شوكولاتة ساخنة كثيفة بالحليب.', price: '50', icon: 'fa-cookie-bite' },
+            { id: 29, category: 'hot-choco-sahlab', name: 'هوت شوكليت أوريو', enName: 'Oreo Hot Chocolate', description: 'هوت شوكليت مع قطع الأوريو.', price: '55', icon: 'fa-cookie' },
+            { id: 30, category: 'hot-choco-sahlab', name: 'سحلب', enName: 'Sahlab', description: 'سحلب دافئ بقوام كريمي.', price: '45', icon: 'fa-mug-hot' },
+            { id: 31, category: 'hot-choco-sahlab', name: 'سحلب نوتيلا', enName: 'Nutella Sahlab', description: 'سحلب مع صوص النوتيلا.', price: '60', icon: 'fa-mug-hot' },
+            { id: 32, category: 'hot-choco-sahlab', name: 'سحلب فواكه', enName: 'Fruit Sahlab', description: 'سحلب مع قطع الفواكه.', price: '55', icon: 'fa-mug-hot' },
+            { id: 33, category: 'hot-choco-sahlab', name: 'سحلب مكسرات', enName: 'Nuts Sahlab', description: 'سحلب غني بالمكسرات.', price: '65', icon: 'fa-mug-hot' },
+
+            // ICE COFFEE
+            { id: 34, category: 'ice-coffee', name: 'آيس لاتيه', enName: 'Iced Latte', description: 'إسبريسو بارد مع حليب وثلج.', price: '60', icon: 'fa-snowflake', badge: 'بارد' },
+            { id: 35, category: 'ice-coffee', name: 'آيس فانيليا', enName: 'Iced Vanilla', description: 'قهوة مثلجة بنكهة الفانيليا.', price: '60', icon: 'fa-snowflake', badge: 'بارد' },
+            { id: 36, category: 'ice-coffee', name: 'آيس موكا دارك / وايت', enName: 'Iced Dark / White Mocha', description: 'موكا مثلجة بالشوكولاتة الداكنة أو البيضاء.', price: '65', icon: 'fa-snowflake', badge: 'بارد' },
+            { id: 37, category: 'ice-coffee', name: 'آيس كراميل ميكاتو', enName: 'Iced Caramel Macchiato', description: 'قهوة مثلجة مع صوص الكراميل.', price: '65', icon: 'fa-snowflake', badge: 'بارد' },
+            { id: 38, category: 'ice-coffee', name: 'آيس شوكليت', enName: 'Iced Chocolate', description: 'شوكولاتة مثلجة مع الحليب.', price: '65', icon: 'fa-snowflake', badge: 'بارد' },
+            { id: 39, category: 'ice-coffee', name: 'آيس سبانش لاتيه', enName: 'Iced Spanish Latte', description: 'سبانش لاتيه مثلج ومنعش.', price: '75', icon: 'fa-snowflake', badge: 'بارد' },
+
+            // MILKSHAKE
+            { id: 40, category: 'milkshake', name: 'ميلك شيك فانيليا', enName: 'Vanilla Milkshake', description: 'حليب مخفوق مع آيس كريم فانيليا.', price: '70', icon: 'fa-blender' },
+            { id: 41, category: 'milkshake', name: 'ميلك شيك شوكليت', enName: 'Chocolate Milkshake', description: 'حليب مخفوق بالشوكولاتة.', price: '70', icon: 'fa-blender' },
+            { id: 42, category: 'milkshake', name: 'ميلك شيك كراميل', enName: 'Caramel Milkshake', description: 'ميلك شيك غني بالكراميل.', price: '70', icon: 'fa-blender' },
+            { id: 43, category: 'milkshake', name: 'ميلك شيك مانجا', enName: 'Mango Milkshake', description: 'ميلك شيك بطعم المانجا.', price: '70', icon: 'fa-blender' },
+            { id: 44, category: 'milkshake', name: 'ميلك شيك نوتيلا', enName: 'Nutella Milkshake', description: 'ميلك شيك بصوص النوتيلا.', price: '75', icon: 'fa-blender' },
+            { id: 45, category: 'milkshake', name: 'ميلك شيك فراولة', enName: 'Strawberry Milkshake', description: 'ميلك شيك بالفراولة.', price: '75', icon: 'fa-blender' },
+            { id: 46, category: 'milkshake', name: 'ميلك شيك بلوبيري', enName: 'Blueberry Milkshake', description: 'ميلك شيك بالتوت الأزرق.', price: '75', icon: 'fa-blender' },
+            { id: 47, category: 'milkshake', name: 'ميلك شيك أوريو', enName: 'Oreo Milkshake', description: 'ميلك شيك مع بسكويت الأوريو.', price: '70', icon: 'fa-blender' },
+            { id: 48, category: 'milkshake', name: 'ميلك شيك فستق', enName: 'Pistachio Milkshake', description: 'ميلك شيك بنكهة الفستق.', price: '85', icon: 'fa-blender'},
+            { id: 49, category: 'milkshake', name: 'ميلك شيك لوتس', enName: 'Lotus Milkshake', description: 'ميلك شيك بصوص اللوتس.', price: '75', icon: 'fa-blender' },
+            { id: 50, category: 'milkshake', name: 'ميلك شيك هوهوز', enName: 'HoHos Milkshake', description: 'ميلك شيك مع كيك هوهوز.', price: '75', icon: 'fa-blender' },
+
+            // SMOOTHIE
+            { id: 51, category: 'smoothie', name: 'اسموزي توت', enName: 'Berry Smoothie', description: 'اسموزي توت مثلج ومنعش.', price: '45', icon: 'fa-glass-water', badge: 'بارد' },
+            { id: 52, category: 'smoothie', name: 'اسموزي باشون فروت', enName: 'Passion Fruit Smoothie', description: 'اسموزي فاكهة الباشون.', price: '45', icon: 'fa-glass-water', badge: 'بارد' },
+            { id: 53, category: 'smoothie', name: 'اسموزي أناناس', enName: 'Pineapple Smoothie', description: 'اسموزي أناناس استوائي.', price: '45', icon: 'fa-glass-water', badge: 'بارد' },
+            { id: 54, category: 'smoothie', name: 'اسموزي خوخ', enName: 'Peach Smoothie', description: 'اسموزي خوخ ناعم.', price: '45', icon: 'fa-glass-water', badge: 'بارد' },
+            { id: 55, category: 'smoothie', name: 'اسموزي بطيخ', enName: 'Watermelon Smoothie', description: 'اسموزي بطيخ بارد.', price: '45', icon: 'fa-glass-water', badge: 'بارد' },
+            { id: 56, category: 'smoothie', name: 'اسموزي مانجا', enName: 'Mango Smoothie', description: 'اسموزي مانجا كثيف.', price: '50', icon: 'fa-glass-water', badge: 'بارد' },
+            { id: 57, category: 'smoothie', name: 'اسموزي فراولة', enName: 'Strawberry Smoothie', description: 'اسموزي فراولة طازجة.', price: '50', icon: 'fa-glass-water', badge: 'بارد' },
+            { id: 58, category: 'smoothie', name: 'اسموزي كيوي', enName: 'Kiwi Smoothie', description: 'اسموزي كيوي منعش.', price: '45', icon: 'fa-glass-water', badge: 'بارد' },
+
+            // FRESH JUICE
+            { id: 59, category: 'fresh-juice', name: 'جوافة', enName: 'Guava', description: 'عصير جوافة فريش.', price: '45', icon: 'fa-lemon' },
+            { id: 60, category: 'fresh-juice', name: 'عناب', enName: 'Hibiscus', description: 'عصير عناب بارد.', price: '35', icon: 'fa-lemon' },
+            { id: 61, category: 'fresh-juice', name: 'ليمون نعناع', enName: 'Lemon Mint', description: 'ليمون طازج مع أوراق النعناع.', price: '40', icon: 'fa-lemon' },
+            { id: 62, category: 'fresh-juice', name: 'فراولة', enName: 'Strawberry', description: 'عصير فراولة طبيعي.', price: '50', icon: 'fa-lemon' },
+            { id: 63, category: 'fresh-juice', name: 'زبادي عسل', enName: 'Yogurt Honey', description: 'زبادي مخفوق مع العسل.', price: '50', icon: 'fa-lemon' },
+            { id: 64, category: 'fresh-juice', name: 'موز', enName: 'Banana', description: 'عصير موز طازج.', price: '50', icon: 'fa-lemon' },
+            { id: 65, category: 'fresh-juice', name: 'مانجا', enName: 'Mango', description: 'عصير مانجا فريش.', price: '55', icon: 'fa-lemon' },
+            { id: 66, category: 'fresh-juice', name: 'زبادي فراولة', enName: 'Strawberry Yogurt', description: 'زبادي مع الفراولة.', price: '55', icon: 'fa-lemon' },
+            { id: 67, category: 'fresh-juice', name: 'زبادي توت', enName: 'Berry Yogurt', description: 'زبادي مع التوت.', price: '55', icon: 'fa-lemon' },
+            { id: 68, category: 'fresh-juice', name: 'جوافة حليب', enName: 'Guava Milk', description: 'جوافة مخفوقة بالحليب.', price: '55', icon: 'fa-lemon' },
+            { id: 69, category: 'fresh-juice', name: 'زبادي مانجا', enName: 'Mango Yogurt', description: 'زبادي مع المانجا.', price: '60', icon: 'fa-lemon' },
+            { id: 70, category: 'fresh-juice', name: 'فراولة حليب', enName: 'Strawberry Milk', description: 'فراولة مخفوقة بالحليب.', price: '60', icon: 'fa-lemon' },
+            { id: 71, category: 'fresh-juice', name: 'مانجا حليب', enName: 'Mango Milk', description: 'مانجا مخفوقة بالحليب.', price: '60', icon: 'fa-lemon' },
+            { id: 72, category: 'fresh-juice', name: 'زبادي فواكه', enName: 'Fruit Yogurt', description: 'زبادي مع تشكيلة فواكه.', price: '65', icon: 'fa-lemon' },
+            { id: 73, category: 'fresh-juice', name: 'بلح', enName: 'Dates', description: 'عصير بلح غني بالطاقة.', price: '65', icon: 'fa-lemon' },
+            { id: 74, category: 'fresh-juice', name: 'أفوكادو', enName: 'Avocado', description: 'عصير أفوكادو كريمي.', price: '80', icon: 'fa-lemon' },
+            { id: 75, category: 'fresh-juice', name: 'أفوكادو مكسرات', enName: 'Avocado Nuts', description: 'أفوكادو مع تشكيلة مكسرات.', price: '90', icon: 'fa-lemon' },
+
+            // MIX DRINKS & COCKTAILS
+            { id: 76, category: 'mix-cocktails', name: 'شيري كولا', enName: 'Cherry Cola', description: 'مشروب غازي بنكهة الكرز.', price: '40', icon: 'fa-martini-glass-citrus' },
+            { id: 77, category: 'mix-cocktails', name: 'موهيتو كلاسيك', enName: 'Classic Mojito', description: 'موهيتو نعناع وليمون كلاسيكي.', price: '45', icon: 'fa-martini-glass-citrus' },
+            { id: 78, category: 'mix-cocktails', name: 'موهيتو فراولة', enName: 'Strawberry Mojito', description: 'موهيتو منعش بالفراولة.', price: '45', icon: 'fa-martini-glass-citrus' },
+            { id: 79, category: 'mix-cocktails', name: 'موهيتو باشون فروت', enName: 'Passion Fruit Mojito', description: 'موهيتو بنكهة الباشون فروت.', price: '45', icon: 'fa-martini-glass-citrus' },
+            { id: 80, category: 'mix-cocktails', name: 'موهيتو صن شاين', enName: 'Sunshine Mojito', description: 'موهيتو استوائي منعش.', price: '45', icon: 'fa-martini-glass-citrus' },
+            { id: 81, category: 'mix-cocktails', name: 'موهيتو بلو بيري', enName: 'Blueberry Mojito', description: 'موهيتو بالتوت الأزرق.', price: '50', icon: 'fa-martini-glass-citrus' },
+            { id: 82, category: 'mix-cocktails', name: 'موهيتو بينا كولادا', enName: 'Pina Colada Mojito', description: 'موهيتو أناناس وجوز الهند.', price: '50', icon: 'fa-martini-glass-citrus' },
+            { id: 83, category: 'mix-cocktails', name: 'موهيتو بلو سكاي', enName: 'Blue Sky Mojito', description: 'موهيتو بلو سكاي بارد.', price: '50', icon: 'fa-martini-glass-citrus' },
+            { id: 84, category: 'mix-cocktails', name: 'كوكتيل', enName: 'Cocktail', description: 'مانجا + فراولة + موز + تفاح.', price: '70', icon: 'fa-martini-glass-citrus'},
+            { id: 85, category: 'mix-cocktails', name: 'Power Taverna', enName: 'Power Taverna', description: 'أفوكادو + بلح + موز + مكسرات.', price: '85', icon: 'fa-martini-glass-citrus'},
+
+            // DESSERT
+            { id: 86, category: 'dessert', name: 'آيس كريم', enName: 'Ice Cream', description: 'بولة آيس كريم باردة.', price: '35', icon: 'fa-ice-cream' },
+            { id: 87, category: 'dessert', name: 'آيس كريم سبيشيال', enName: 'Special Ice Cream', description: 'آيس كريم بإضافات مميزة.', price: '40', icon: 'fa-ice-cream' },
+            { id: 88, category: 'dessert', name: 'طاجن نوتيلا', enName: 'Nutella Tagine', description: 'طاجن دافئ بصوص النوتيلا.', price: '60', icon: 'fa-cake-candles' },
+            { id: 89, category: 'dessert', name: 'فروت سلط', enName: 'Fruit Salad', description: 'سلطة فواكه طازجة.', price: '50', icon: 'fa-apple-whole' },
+            { id: 90, category: 'dessert', name: 'مولتن كيك', enName: 'Molten Cake', description: 'كيك شوكولاتة بقلب سائل.', price: '70', icon: 'fa-cake-candles' },
+            { id: 91, category: 'dessert', name: 'فروت سلط آيس', enName: 'Fruit Salad Ice', description: 'سلطة فواكه مع آيس كريم.', price: '60', icon: 'fa-ice-cream' },
+            { id: 92, category: 'dessert', name: 'مولتن كيك آيس', enName: 'Molten Cake Ice', description: 'مولتن كيك مع آيس كريم.', price: '80', icon: 'fa-cake-candles' },
+            { id: 93, category: 'dessert', name: 'شوكلت بنانا', enName: 'Chocolate Banana', description: 'موز مع شوكولاتة غنية.', price: '60', icon: 'fa-cookie-bite' },
+            { id: 94, category: 'dessert', name: 'تشيز كيك فستق', enName: 'Pistachio Cheesecake', description: 'تشيز كيك بنكهة الفستق.', price: '80', icon: 'fa-cake-candles' },
+            { id: 95, category: 'dessert', name: 'فادج', enName: 'Fudge', description: 'كيك فادج شوكولاتة كثيف.', price: '65', icon: 'fa-cake-candles' },
+            { id: 96, category: 'dessert', name: 'ريد فيلفت', enName: 'Red Velvet', description: 'كيك ريد فيلفت بكريمة ناعمة.', price: '65', icon: 'fa-cake-candles' },
+            { id: 97, category: 'dessert', name: 'تشيز كيك نوتيلا', enName: 'Nutella Cheesecake', description: 'تشيز كيك مع صوص النوتيلا.', price: '65', icon: 'fa-cake-candles' },
+            { id: 98, category: 'dessert', name: 'تشيز وايت', enName: 'White Cheesecake', description: 'تشيز كيك بالشوكولاتة البيضاء.', price: '65', icon: 'fa-cake-candles' },
+            { id: 99, category: 'dessert', name: 'تشيز لوتس', enName: 'Lotus Cheesecake', description: 'تشيز كيك بصوص وبسكويت اللوتس.', price: '70', icon: 'fa-cake-candles' },
+            { id: 100, category: 'dessert', name: 'تشيز كراميل', enName: 'Caramel Cheesecake', description: 'تشيز كيك مع صوص الكراميل.', price: '70', icon: 'fa-cake-candles' },
+
+            // WAFFLE
+            { id: 101, category: 'waffle', name: 'وافل نوتيلا', enName: 'Nutella Waffle', description: 'وافل مقرمش بصوص النوتيلا.', price: '70', icon: 'fa-border-none' },
+            { id: 102, category: 'waffle', name: 'وافل لوتس', enName: 'Lotus Waffle', description: 'وافل مع صوص اللوتس.', price: '75', icon: 'fa-border-none' },
+            { id: 103, category: 'waffle', name: 'وافل وايت', enName: 'White Waffle', description: 'وافل بالشوكولاتة البيضاء.', price: '75', icon: 'fa-border-none' },
+            { id: 104, category: 'waffle', name: 'وافل كراميل', enName: 'Caramel Waffle', description: 'وافل مع صوص الكراميل.', price: '75', icon: 'fa-border-none' },
+            { id: 105, category: 'waffle', name: 'وافل فواكه', enName: 'Fruit Waffle', description: 'وافل مع قطع فواكه طازجة.', price: '75', icon: 'fa-border-none' },
+            { id: 106, category: 'waffle', name: 'وافل ميكس بالبسكويت', enName: 'Biscuit Mix Waffle', description: 'وافل بتشكيلة بسكويت وصوصات.', price: '75', icon: 'fa-border-none' },
+            { id: 107, category: 'waffle', name: 'وافل فستق', enName: 'Pistachio Waffle', description: 'وافل غني بصوص الفستق.', price: '80', icon: 'fa-border-none' },
+            { id: 108, category: 'waffle', name: 'وافل ميكس بالمكسرات', enName: 'Nuts Mix Waffle', description: 'وافل مع تشكيلة مكسرات.', price: '80', icon: 'fa-border-none' },
+            { id: 109, category: 'waffle', name: 'وافل موز عسل بالمكسرات', enName: 'Banana Honey Nuts Waffle', description: 'وافل بالموز والعسل والمكسرات.', price: '80', icon: 'fa-border-none' },
+
+            // CROISSANT
+            { id: 110, category: 'croissant', name: 'كرواسون سادة', enName: 'Plain Croissant', description: 'كرواسون مورق سادة.', price: '20', icon: 'fa-bread-slice' },
+            { id: 111, category: 'croissant', name: 'كرواسون رومي', enName: 'Roumy Cheese Croissant', description: 'كرواسون محشو جبنة رومي.', price: '35', icon: 'fa-bread-slice' },
+            { id: 112, category: 'croissant', name: 'كرواسون لانشون', enName: 'Luncheon Croissant', description: 'كرواسون محشو لانشون.', price: '35', icon: 'fa-bread-slice' },
+            { id: 113, category: 'croissant', name: 'كرواسون نوتيلا', enName: 'Nutella Croissant', description: 'كرواسون محشو نوتيلا.', price: '35', icon: 'fa-bread-slice' },
+            { id: 114, category: 'croissant', name: 'كرواسون ميكس', enName: 'Mix Croissant', description: 'كرواسون بحشوة ميكس.', price: '40', icon: 'fa-bread-slice' },
+            { id: 115, category: 'croissant', name: 'كرواسون هوهوز', enName: 'HoHos Croissant', description: 'كرواسون بنكهة هوهوز.', price: '40', icon: 'fa-bread-slice' },
+            { id: 116, category: 'croissant', name: 'كرواسون ميكس مكسرات', enName: 'Mix Nuts Croissant', description: 'كرواسون ميكس مع مكسرات.', price: '45', icon: 'fa-bread-slice' },
+
+            // EXTRAS
+            { id: 117, category: 'extras', name: 'مياه معدنية', enName: 'Mineral Water', description: 'زجاجة مياه معدنية.', price: '10', icon: 'fa-bottle-water' },
+            { id: 118, category: 'extras', name: 'إكسترا صوص', enName: 'Extra Sauce', description: 'إضافة صوص حسب الاختيار.', price: '15', icon: 'fa-droplet' },
+            { id: 120, category: 'extras', name: 'إكسترا فليفر', enName: 'Extra Flavor', description: 'إضافة نكهة إضافية.', price: '10', icon: 'fa-wand-magic-sparkles' }
+        ];
+
+        let activeCategory = 'all';
+        let searchQuery = '';
+
+        const categoryTabsEl = document.getElementById('categoryTabs');
+        const menuGridEl = document.getElementById('menuGrid');
+        const searchInputEl = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const currentCategoryTitleEl = document.getElementById('currentCategoryTitle');
+        const itemsCountEl = document.getElementById('itemsCount');
+        const emptyStateEl = document.getElementById('emptyState');
+        const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+
+        function getBadgeStyle(badgeText) {
+            if (badgeText === 'الأكثر طلباً') return 'bg-amber-100 text-amber-800 border-amber-200';
+            if (badgeText === 'جديد') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+            if (badgeText === 'بارد') return 'bg-sky-100 text-sky-800 border-sky-200';
+            return 'bg-latte text-mocha border-latte';
+        }
+
+        function getCategoryName(categoryId) {
+            const cat = categories.find(c => c.id === categoryId);
+            return cat ? cat.name : '';
+        }
+
+        function formatItemsCount(count) {
+            if (count === 1) return 'صنف واحد';
+            if (count === 2) return 'صنفان';
+            if (count >= 3 && count <= 10) return `${count} أصناف`;
+            return `${count} صنفاً`;
+        }
+
+        function renderCategories() {
+            categoryTabsEl.innerHTML = categories.map(cat => {
+                const isActive = activeCategory === cat.id;
+                return `
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected="${isActive}"
+                        data-category="${cat.id}"
+                        class="flex-shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
+                            isActive
+                                ? 'bg-espresso text-cream shadow-md'
+                                : 'bg-cream text-roast hover:bg-latte/80'
+                        }"
+                    >
+                        <i class="fa-solid ${cat.icon} text-xs ${isActive ? 'text-caramel' : 'text-roast/70'}"></i>
+                        <span>${cat.name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(catId) {
+            activeCategory = catId;
+            const cat = categories.find(c => c.id === catId);
+            currentCategoryTitleEl.textContent = cat ? (cat.id === 'all' ? 'كل الأصناف' : cat.name) : 'القائمة';
+            renderCategories();
+            renderMenu();
+        }
+
+        function renderMenu() {
+            const query = searchQuery.trim().toLowerCase();
+            const filtered = menuItems.filter(item => {
+                const matchesCategory = activeCategory === 'all' || item.category === activeCategory;
+                const matchesSearch =
+                    item.name.toLowerCase().includes(query) ||
+                    item.enName.toLowerCase().includes(query) ||
+                    item.description.toLowerCase().includes(query);
+                return matchesCategory && matchesSearch;
+            });
+
+            itemsCountEl.textContent = formatItemsCount(filtered.length);
+
+            if (filtered.length === 0) {
+                menuGridEl.innerHTML = '';
+                emptyStateEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyStateEl.classList.add('hidden');
+            menuGridEl.innerHTML = filtered.map((item, idx) => `
+                <article 
+                    class="animate-card bg-white rounded-2xl border border-latte p-5 shadow-sm hover:shadow-md hover:border-caramel/40 transition-all flex flex-col justify-between group"
+                    style="animation-delay: ${Math.min(idx * 35, 300)}ms"
+                >
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-2xl bg-cream border border-latte flex items-center justify-center text-caramel text-lg group-hover:bg-espresso group-hover:text-caramel transition-colors shrink-0">
+                                    <i class="fa-solid ${item.icon}"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-espresso text-base sm:text-lg leading-snug">${item.name}</h3>
+                                    <p class="text-xs text-roast/60 font-medium text-start" dir="ltr">${item.enName}</p>
+                                </div>
+                            </div>
+                            ${item.badge ? `
+                                <span class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full border ${getBadgeStyle(item.badge)}">
+                                    ${item.badge}
+                                </span>
+                            ` : ''}
+                        </div>
+                        <p class="text-sm text-roast/80 leading-relaxed mb-5">
+                            ${item.description}
+                        </p>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-3 border-t border-latte/70">
+                        <span class="text-xs font-semibold text-roast/70 bg-cream px-3 py-1 rounded-lg border border-latte/70">
+                            ${getCategoryName(item.category)}
+                        </span>
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-xl font-extrabold text-espresso">${item.price}</span>
+                            <span class="text-xs font-bold text-gold">ج.م</span>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        categoryTabsEl.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-category]');
+            if (!btn) return;
+            selectCategory(btn.dataset.category);
+        });
+
+        searchInputEl.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            clearSearchBtn.classList.toggle('hidden', !searchQuery);
+            renderMenu();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchQuery = '';
+            searchInputEl.value = '';
+            clearSearchBtn.classList.add('hidden');
+            searchInputEl.focus();
+            renderMenu();
+        });
+
+        resetFiltersBtn.addEventListener('click', () => {
+            searchQuery = '';
+            searchInputEl.value = '';
+            clearSearchBtn.classList.add('hidden');
+            selectCategory('all');
+        });
+
+        renderCategories();
+        renderMenu();
+    </script>
+</body>
+</html>
